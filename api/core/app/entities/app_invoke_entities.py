@@ -157,19 +157,28 @@ class ConversationAppGenerateEntity(AppGenerateEntity):
     parent_message_id: str | None = Field(
         default=None,
         description=(
-            "Starting from v0.9.0, parent_message_id is used to support message regeneration for internal chat API."
-            "For service API, we need to ensure its forward compatibility, "
-            "so passing in the parent_message_id as request arg is not supported for now. "
-            "It needs to be set to UUID_NIL so that the subsequent processing will treat it as legacy messages."
+            "Parent message ID used to build the message thread/tree. "
+            "Both web app and service API pass parent_message_id directly; "
+            "the caller is responsible for tracking the tree and providing the correct parent."
         ),
     )
 
-    @field_validator("parent_message_id")
+    @field_validator("parent_message_id", mode="before")
     @classmethod
     def validate_parent_message_id(cls, v, info: ValidationInfo):
-        if info.data.get("invoke_from") == InvokeFrom.SERVICE_API and v != UUID_NIL:
-            raise ValueError("parent_message_id should be UUID_NIL for service API")
-        return v
+        # Normalize parent_message_id values to match web app behavior:
+        # - Treat None, empty string, and UUID_NIL as absent (None).
+        # - Validate and normalize real UUID values.
+        if v is None or v == "" or v == UUID_NIL:
+            return None
+
+        try:
+            # defer to uuid parsing helper to normalize format
+            from libs.helper import uuid_value
+
+            return uuid_value(v)
+        except Exception:
+            return None
 
 
 class ChatAppGenerateEntity(ConversationAppGenerateEntity, EasyUIBasedAppGenerateEntity):

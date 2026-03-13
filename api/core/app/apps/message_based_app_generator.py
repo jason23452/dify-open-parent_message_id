@@ -188,6 +188,22 @@ class MessageBasedAppGenerator(BaseAppGenerator):
             else:
                 conversation.updated_at = naive_utc_now()
 
+            # Resolve parent_message_id:
+            # 1. If caller provided an explicit value, use it (supports branching).
+            # 2. If not provided but this is an existing conversation, auto-fill
+            #    with the last message ID (mirrors web app frontend behavior).
+            # 3. New conversation → None.
+            parent_message_id = getattr(application_generate_entity, "parent_message_id", None)
+            if parent_message_id is None and not created_new_conversation:
+                last_message = (
+                    db.session.query(Message)
+                    .where(Message.conversation_id == conversation.id)
+                    .order_by(Message.created_at.desc())
+                    .first()
+                )
+                if last_message:
+                    parent_message_id = last_message.id
+
             message = Message(
                 app_id=app_config.app_id,
                 model_provider=model_provider,
@@ -204,7 +220,7 @@ class MessageBasedAppGenerator(BaseAppGenerator):
                 answer_tokens=0,
                 answer_unit_price=0,
                 answer_price_unit=0,
-                parent_message_id=getattr(application_generate_entity, "parent_message_id", None),
+                parent_message_id=parent_message_id,
                 provider_response_latency=0,
                 total_price=0,
                 currency="USD",

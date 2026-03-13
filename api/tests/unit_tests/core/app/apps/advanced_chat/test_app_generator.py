@@ -1255,4 +1255,5 @@ class TestAdvancedChatAppGeneratorInternals:
             streaming=False,
         )
 
-        assert captured["application_generate_entity"].parent_message_id == UUID_NIL
+        # "p1" is not a valid UUID, so the validator normalizes it to None.
+        assert captured["application_generate_entity"].parent_message_id is None

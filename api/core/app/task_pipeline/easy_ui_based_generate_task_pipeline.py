@@ -97,6 +97,7 @@ class EasyUIBasedGenerateTaskPipeline(BasedGenerateTaskPipeline):
         self._conversation_mode = conversation.mode
 
         self._message_id = message.id
+        self._message_parent_message_id = str(message.parent_message_id) if message.parent_message_id else None
         self._message_created_at = int(message.created_at.timestamp())
 
         self._task_state = EasyUITaskState(
@@ -169,6 +170,7 @@ class EasyUIBasedGenerateTaskPipeline(BasedGenerateTaskPipeline):
                             mode=self._conversation_mode,
                             conversation_id=self._conversation_id,
                             message_id=self._message_id,
+                            parent_message_id=self._message_parent_message_id,
                             answer=self._task_state.llm_result.message.get_text_content(),
                             created_at=self._message_created_at,
                             **extras,
@@ -199,6 +201,7 @@ class EasyUIBasedGenerateTaskPipeline(BasedGenerateTaskPipeline):
                 yield ChatbotAppStreamResponse(
                     conversation_id=self._conversation_id,
                     message_id=self._message_id,
+                    parent_message_id=self._message_parent_message_id,
                     created_at=self._message_created_at,
                     stream_response=stream_response,
                 )

@@ -725,6 +725,7 @@ class ChatbotAppStreamResponse(AppStreamResponse):
 
     conversation_id: str
     message_id: str
+    parent_message_id: str | None = None
     created_at: int
 
 
@@ -767,6 +768,7 @@ class ChatbotAppBlockingResponse(AppBlockingResponse):
         mode: str
         conversation_id: str
         message_id: str
+        parent_message_id: str | None = None
         answer: str
         metadata: Mapping[str, object] = Field(default_factory=dict)
         created_at: int

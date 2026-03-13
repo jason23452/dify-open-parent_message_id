@@ -146,6 +146,7 @@ class AdvancedChatAppGenerateTaskPipeline(GraphRuntimeStateSupport):
         self._conversation_id = conversation.id
         self._conversation_mode = conversation.mode
         self._message_id = message.id
+        self._message_parent_message_id = str(message.parent_message_id) if message.parent_message_id else None
         self._message_created_at = int(message.created_at.timestamp())
         self._conversation_name_generate_thread: Thread | None = None
         self._recorded_files: list[Mapping[str, Any]] = []
@@ -195,6 +196,7 @@ class AdvancedChatAppGenerateTaskPipeline(GraphRuntimeStateSupport):
                         mode=self._conversation_mode,
                         conversation_id=self._conversation_id,
                         message_id=self._message_id,
+                        parent_message_id=self._message_parent_message_id,
                         answer=self._task_state.answer,
                         created_at=self._message_created_at,
                         **extras,
@@ -216,6 +218,7 @@ class AdvancedChatAppGenerateTaskPipeline(GraphRuntimeStateSupport):
             yield ChatbotAppStreamResponse(
                 conversation_id=self._conversation_id,
                 message_id=self._message_id,
+                parent_message_id=self._message_parent_message_id,
                 created_at=self._message_created_at,
                 stream_response=stream_response,
             )

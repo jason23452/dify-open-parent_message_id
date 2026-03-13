@@ -31,6 +31,7 @@ class AdvancedChatAppGenerateResponseConverter(AppGenerateResponseConverter):
             "task_id": blocking_response.task_id,
             "id": blocking_response.data.id,
             "message_id": blocking_response.data.message_id,
+            "parent_message_id": blocking_response.data.parent_message_id,
             "conversation_id": blocking_response.data.conversation_id,
             "mode": blocking_response.data.mode,
             "answer": blocking_response.data.answer,
@@ -75,6 +76,7 @@ class AdvancedChatAppGenerateResponseConverter(AppGenerateResponseConverter):
                 "event": sub_stream_response.event.value,
                 "conversation_id": chunk.conversation_id,
                 "message_id": chunk.message_id,
+                "parent_message_id": chunk.parent_message_id,
                 "created_at": chunk.created_at,
             }
 
@@ -106,6 +108,7 @@ class AdvancedChatAppGenerateResponseConverter(AppGenerateResponseConverter):
                 "event": sub_stream_response.event.value,
                 "conversation_id": chunk.conversation_id,
                 "message_id": chunk.message_id,
+                "parent_message_id": chunk.parent_message_id,
                 "created_at": chunk.created_at,
             }
 

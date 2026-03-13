@@ -90,7 +90,7 @@ x-shared-env: &shared-api-worker-env
   REDIS_SSL_CERTFILE: ${REDIS_SSL_CERTFILE:-}
   REDIS_SSL_KEYFILE: ${REDIS_SSL_KEYFILE:-}
   REDIS_DB: ${REDIS_DB:-0}
-  REDIS_MAX_CONNECTIONS: ${REDIS_MAX_CONNECTIONS:-}
+  REDIS_MAX_CONNECTIONS: ${REDIS_MAX_CONNECTIONS:-100}
   REDIS_USE_SENTINEL: ${REDIS_USE_SENTINEL:-false}
   REDIS_SENTINELS: ${REDIS_SENTINELS:-}
   REDIS_SENTINEL_SERVICE_NAME: ${REDIS_SENTINEL_SERVICE_NAME:-}
@@ -717,7 +717,10 @@ services:
 
   # API service
   api:
-    image: langgenius/dify-api:1.13.0
+    build:
+      context: ../api
+      dockerfile: Dockerfile
+    image: langgenius/dify-api:local
     restart: always
     environment:
       # Use the shared environment variables.
@@ -759,7 +762,10 @@ services:
   # worker service
   # The Celery worker for processing all queues (dataset, workflow, mail, etc.)
   worker:
-    image: langgenius/dify-api:1.13.0
+    build:
+      context: ../api
+      dockerfile: Dockerfile
+    image: langgenius/dify-api:local
     restart: always
     environment:
       # Use the shared environment variables.
@@ -798,7 +804,10 @@ services:
   # worker_beat service
   # Celery beat for scheduling periodic tasks.
   worker_beat:
-    image: langgenius/dify-api:1.13.0
+    build:
+      context: ../api
+      dockerfile: Dockerfile
+    image: langgenius/dify-api:local
     restart: always
     environment:
       # Use the shared environment variables.
@@ -875,6 +884,8 @@ services:
                -c 'idle_in_transaction_session_timeout=${POSTGRES_IDLE_IN_TRANSACTION_SESSION_TIMEOUT:-0}'
     volumes:
       - ./volumes/db/data:/var/lib/postgresql/data
+    ports:
+      - "5435:5432"
     healthcheck:
       test:
         [
